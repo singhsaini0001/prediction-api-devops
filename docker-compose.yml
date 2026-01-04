@@ -1,0 +1,37 @@
+version: '3.9'
+
+services:
+  # Main API Service - ONLY SERVICE NEEDED
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: prediction-api
+    ports:
+      - "5000:5000"
+    environment:
+      - PORT=5000
+      - ENVIRONMENT=development
+      - PYTHONUNBUFFERED=1
+    volumes:
+      - ./app.py:/app/app.py
+      - ./logs:/app/logs
+    networks:
+      - prediction-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    restart: unless-stopped
+    stdin_open: true
+    tty: true
+
+networks:
+  prediction-network:
+    driver: bridge
+
+volumes:
+  logs:
+    driver: local

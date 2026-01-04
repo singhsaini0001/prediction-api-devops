@@ -1,0 +1,24 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: high-cpu-memory
+  namespace: istio-system
+spec:
+  groups:
+    - name: resource-alerts
+      rules:
+        - alert: HighCPUUsage
+          expr: container_cpu_usage_seconds_total > 0.8
+          for: 2m
+          labels:
+            severity: warning
+          annotations:
+            summary: High CPU usage detected
+
+        - alert: HighMemoryUsage
+          expr: container_memory_usage_bytes > 800000000
+          for: 2m
+          labels:
+            severity: warning
+          annotations:
+            summary: High memory usage detected

@@ -1,0 +1,68 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: prediction-api-ingress
+  namespace: prediction-api
+  annotations:
+    kubernetes.io/ingress.class: alb
+    alb.ingress.kubernetes.io/scheme: internet-facing
+    alb.ingress.kubernetes.io/target-type: ip
+    
+    # ALB Health Check Configuration
+    alb.ingress.kubernetes.io/healthcheck-protocol: HTTP
+    alb.ingress.kubernetes.io/healthcheck-port: "5000"
+    alb.ingress.kubernetes.io/healthcheck-path: /health
+    alb.ingress.kubernetes.io/healthy-threshold-count: "2"
+    alb.ingress.kubernetes.io/unhealthy-threshold-count: "2"
+    alb.ingress.kubernetes.io/healthcheck-interval-seconds: "30"
+    alb.ingress.kubernetes.io/healthcheck-timeout-seconds: "5"
+    
+    # Load Balancer Configuration
+    alb.ingress.kubernetes.io/load-balancer-name: prediction-api-alb
+    alb.ingress.kubernetes.io/subnets: subnet-xxxxxxxx,subnet-xxxxxxxx
+    alb.ingress.kubernetes.io/security-groups: sg-xxxxxxxx
+    
+    # Tags for ALB
+    alb.ingress.kubernetes.io/tags: Environment=production,Application=prediction-api
+    
+    # Listen Ports (HTTP on 80, optional HTTPS on 443)
+    alb.ingress.kubernetes.io/listen-ports: '[{"HTTP": 80}]'
+    
+    # SSL Redirect (uncomment if using HTTPS)
+    # alb.ingress.kubernetes.io/ssl-redirect: '443'
+    # alb.ingress.kubernetes.io/certificate-arn: arn:aws:acm:region:account-id:certificate/certificate-id
+    
+    # Logging (optional)
+    # alb.ingress.kubernetes.io/load-balancer-attributes: access_logs.s3.enabled=true,access_logs.s3.bucket=my-bucket,access_logs.s3.prefix=my-app
+
+spec:
+  rules:
+    # HTTP routing rule
+    - http:
+        paths:
+          # Health endpoint
+          - path: /health
+            pathType: Exact
+            backend:
+              service:
+                name: prediction-api-service
+                port:
+                  number: 5000
+          
+          # Predict endpoint
+          - path: /predict
+            pathType: Exact
+            backend:
+              service:
+                name: prediction-api-service
+                port:
+                  number: 5000
+          
+          # Catch all other paths
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: prediction-api-service
+                port:
+                  number: 5000

@@ -1,0 +1,27 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: prediction-api
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+
+  source:
+    repoURL: git@github.com:YOUR_GITHUB_USERNAME/YOUR_REPO_NAME.git
+    targetRevision: development-deploy-eks
+    path: eks-deployment
+
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: prediction-api
+
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+
+  revisionHistoryLimit: 10

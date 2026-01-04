@@ -1,0 +1,16 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: health-check-failure
+  namespace: istio-system
+spec:
+  groups:
+    - name: app-health
+      rules:
+        - alert: High5xxErrors
+          expr: rate(istio_requests_total{response_code=~"5.."}[1m]) > 0
+          for: 1m
+          labels:
+            severity: critical
+          annotations:
+            summary: Application returning 5xx errors
